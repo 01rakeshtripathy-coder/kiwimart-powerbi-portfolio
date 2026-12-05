@@ -1,0 +1,6 @@
+**/.pbi/
+*.abf
+*.pbix
+*.xlsx
+*.tmp
+~$*

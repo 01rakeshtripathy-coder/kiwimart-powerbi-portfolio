@@ -1,0 +1,620 @@
+table Sales
+	lineageTag: 7a7b23b3-ec9d-42f1-bbc9-9af3be5df8b7
+
+	measure Total_sales = SUM(Sales[line_total])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 9510a058-4c63-4f17-b54f-4501d235f30a
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Sales Line Count' = COUNTROWS(Sales)
+		formatString: #,0
+		lineageTag: 49d00310-6bd8-4db2-a52c-4e568fb10ff1
+
+	measure 'Prev Year Sales' = CALCULATE([Total_sales], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: f588e06f-5111-4c0b-aa2e-5629c3082bda
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Sales YoY Growth %' = ```
+			VAR CurrentSales = [Total_sales] 
+			VAR PreviousSales = [Prev Year Sales] 
+			RETURN
+			if (
+			    HASONEVALUE('Date'[Year])
+			    && NOT ISBLANK(CurrentSales)
+			    && NOT ISBLANK(PreviousSales),
+			    DIVIDE(CurrentSales - PreviousSales, PreviousSales), 
+			    Blank()
+			)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 440ce0a8-3917-42cc-bf8d-e1f8c83948df
+
+	measure '2023 Recorded Sales' =
+			
+			CALCULATE(
+			    [Total_sales],
+			    REMOVEFILTERS('Date'),
+			    'Date'[Year] = 2023
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 0256454c-6e5f-4a30-b91a-d76696d744ae
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure '2024 Recorded Sales' =
+			
+			CALCULATE(
+			    [Total_sales],
+			    REMOVEFILTERS('Date'),
+			    'Date'[Year] = 2024
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 2209e13a-9dfa-4319-b70e-1a8da5dc9f4a
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Annual Change' =
+			
+			[2024 Recorded Sales] - [2023 Recorded Sales]
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: d334a837-37d6-424f-8039-460cb5ee8f9f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure '2024 versus 2023' =
+			
+			DIVIDE(
+			    [Annual Change],
+			    [2023 Recorded Sales]
+			)
+		formatString: #,0.00%;-#,0.00%;#,0.00%
+		lineageTag: fc1f8ba5-7a8d-45f4-b34a-1389d670fd50
+
+	measure 'Known Active Members' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(Sales[customer_id]),
+			    FILTER(
+			        Sales,
+			        NOT ISBLANK(
+			            RELATED(Customers[Customer ID])
+			        )
+			    )
+			)
+		formatString: #,0
+		lineageTag: 28016d2d-ed18-4c22-8d96-c7943f4e4c28
+
+	measure 'Known Member Sales' =
+			
+			CALCULATE(
+			    [Total_sales],
+			    FILTER(
+			        Sales,
+			        NOT ISBLANK(
+			            RELATED(Customers[Customer ID])
+			        )
+			    )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 7320e192-3bef-40f9-94ec-63ea9ecf6347
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Sales per Active Member' =
+			
+			DIVIDE(
+			    [Known Member Sales],
+			    [Known Active Members]
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: fb73d111-a6d5-46bb-91b8-58ca94920d31
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Data Issue Lines' =
+			
+			CALCULATE(
+			    [Sales Line Count],
+			    KEEPFILTERS(Sales[Data Issue Flag] = TRUE())
+			)
+		formatString: #,0
+		lineageTag: 7a3276ea-bba9-42b0-9429-09123c09a173
+
+	measure 'Data Issue Rate' =
+			
+			DIVIDE(
+			    [Data Issue Lines],
+			    [Sales Line Count]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: b2c313a5-b979-465d-be62-ca358bf46646
+
+	measure 'Amount on Flagged Lines' =
+			
+			CALCULATE(
+			    [Total_sales],
+			    KEEPFILTERS(Sales[Data Issue Flag] = TRUE())
+			)
+		formatString: \$#,0.0;(\$#,0.0);\$#,0.0
+		lineageTag: 8e721faa-830b-4e68-a3f5-0113f56bb55a
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Q1 2023 Comparison Sales' =
+			
+			CALCULATE(
+			    [Total_sales],
+			    REMOVEFILTERS('Date'),
+			    REMOVEFILTERS('Stores'),
+			    'Date'[Year] = 2023,
+			    'Date'[Quarter Number] = 1
+			)
+		lineageTag: 31e1332b-1673-4d87-8c98-ab1e54e1620d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Q1 2024 Comparison Sales' =
+			
+			CALCULATE(
+			    [Total_sales],
+			    REMOVEFILTERS('Date'),
+			    REMOVEFILTERS('Stores'),
+			    'Date'[Year] = 2024,
+			    'Date'[Quarter Number] = 1
+			)
+		lineageTag: 7d61e71b-92c2-499c-aa8d-2a6d6fc9c28c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Q1 Comparison Growth %' =
+			
+			VAR PreviousSales = [Q1 2023 Comparison Sales]
+			VAR CurrentSales = [Q1 2024 Comparison Sales]
+			RETURN
+			    DIVIDE(
+			        CurrentSales - PreviousSales,
+			        PreviousSales
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 944a6fed-a237-461d-bd9f-aeedb531998a
+
+	measure 'IQR Flagged Lines' =
+			
+			COALESCE(
+			    CALCULATE(
+			        [Sales Line Count],
+			        KEEPFILTERS(Sales[IQR Flag] = TRUE())
+			    ),
+			    0
+			)
+		formatString: #,0
+		lineageTag: de9fe2b8-9ec7-4a89-be51-c55cf5b9525d
+
+	measure '2023 Sales per Active Member' =
+			
+			CALCULATE(
+			    [Sales per Active Member],
+			    REMOVEFILTERS('Date'),
+			    'Date'[Year] = 2023
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 0efe63df-39bf-4cd2-9854-0b812f4ef066
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure '2024 Sales per Active Member' =
+			
+			CALCULATE(
+			    [Sales per Active Member],
+			    REMOVEFILTERS('Date'),
+			    'Date'[Year] = 2024
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 44bf9539-65fd-4443-8d94-c53276c91241
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Z Score Lines' = CALCULATE([Sales Line Count], KEEPFILTERS(Sales[Z Score Flag] = TRUE()))
+		formatString: #,0
+		lineageTag: dacaf5bc-a788-4b78-a0a5-e2908e5abbf6
+
+	measure 'Sales Title' = "Total Sales for " & SELECTEDVALUE(Products[Category], "All Categories")
+		lineageTag: 45c9b28a-3d09-4832-8742-dcc235151d56
+
+	measure 'Active Members Growth % 2024 vs 2023' =
+			
+			VAR Members2023 =
+			    CALCULATE(
+			        [Known Active Members],
+			        REMOVEFILTERS('Date'),
+			        'Date'[Year] = 2023
+			    )
+			VAR Members2024 =
+			    CALCULATE(
+			        [Known Active Members],
+			        REMOVEFILTERS('Date'),
+			        'Date'[Year] = 2024
+			    )
+			RETURN
+			    IF(
+			        ISBLANK(Members2023) || ISBLANK(Members2024),
+			        BLANK(),
+			        DIVIDE(
+			            Members2024 - Members2023,
+			            Members2023
+			        )
+			    )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b4752f18-d12f-42b5-a577-7bc014835c4f
+
+	measure 'Category Sales Share %' =
+			
+			DIVIDE(
+			    [Total_sales],
+			    CALCULATE(
+			        [Total_sales],
+			        ALLSELECTED('Products'[Category])
+			    )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 50a5c569-8434-4b8c-ae18-3eda253b3930
+
+	column sale_id
+		dataType: string
+		lineageTag: 864e6256-b290-402a-8d5b-e30d7e20d3c7
+		summarizeBy: none
+		sourceColumn: sale_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sale_datetime
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: eee26bb3-df1b-4b36-a93e-52d59f74ea03
+		summarizeBy: none
+		sourceColumn: sale_datetime
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column customer_id
+		dataType: string
+		lineageTag: 81ec3a28-c755-4c20-ad5b-43a38d9994ca
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_id
+		dataType: string
+		lineageTag: 5cff06b3-6870-49b9-aec5-90442686ba66
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 0de1d5ca-8ab6-4c00-8e24-fd1515713db3
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: ed6cfa7a-27bb-4989-b74e-41ad6844073a
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5a292032-f35f-4dc0-b637-8c6ffd4102ff
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_pct
+		dataType: double
+		formatString: 0
+		lineageTag: 3d415d6e-2bed-48c0-b426-8071af105908
+		summarizeBy: sum
+		sourceColumn: discount_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column line_total
+		dataType: double
+		formatString: 0.00
+		lineageTag: 5e6ed84f-a025-491f-815d-b7cbbdf588e8
+		summarizeBy: sum
+		sourceColumn: line_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method
+		dataType: string
+		lineageTag: 91885d43-427b-4cd3-8a84-79b9ae3b4c95
+		summarizeBy: none
+		sourceColumn: payment_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel
+		dataType: string
+		lineageTag: 12f6b2fb-f85f-405b-b3bb-841339ff0d7c
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column RemoveDuplicate
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 011ea5bb-7dbc-4f50-8f04-33d7d95198ca
+		summarizeBy: none
+		sourceColumn: RemoveDuplicate
+
+		annotation SummarizationSetBy = Automatic
+
+	column ConflictingID
+		dataType: string
+		lineageTag: 3e6a1bba-8a48-4361-b285-258250973f77
+		summarizeBy: none
+		sourceColumn: ConflictingID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data Quality Reason' =
+			
+			VAR GrossAmount =
+			    Sales[quantity] * Sales[unit_price]
+			VAR MissingDiscount =
+			    ISBLANK(Sales[discount_pct])
+			VAR UnresolvedDiscount =
+			    MissingDiscount
+			        && ABS(GrossAmount - Sales[line_total]) > 0.011
+			VAR ArithmeticMismatch =
+			    NOT MissingDiscount
+			        && ABS(
+			            GrossAmount * (1 - Sales[discount_pct] / 100)
+			                - Sales[line_total]
+			        ) > 0.011
+			VAR UnknownCustomer =
+			    ISBLANK(RELATED('Customers'[Customer ID]))
+			VAR Reasons =
+			    IF(UnresolvedDiscount, "Unresolved discount; ", "")
+			        & IF(ArithmeticMismatch, "Arithmetic mismatch; ", "")
+			        & IF(Sales[quantity] < 0, "Negative quantity; ", "")
+			        & IF(Sales[unit_price] == 0, "Zero unit price; ", "")
+			        & IF(
+			    UPPER(TRIM(Sales[ConflictingID])) = "TRUE",
+			    "Conflicting sale ID; ",
+			    ""
+			            )
+			        & IF(UnknownCustomer, "Unmatched customer; ", "")
+			RETURN
+			    IF(
+			        Reasons = "",
+			        "No issue detected by these checks",
+			        LEFT(Reasons, LEN(Reasons) - 2)
+			    )
+		lineageTag: 7502c71f-0246-4ec7-9d95-6f5e61c93a16
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data Issue Flag' =
+			
+			Sales[Data Quality Reason]
+			    <> "No issue detected by these checks"
+		lineageTag: b79fbd3b-63ff-4bf7-acf6-b8884cc72a43
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'IQR Flag' =
+			
+			VAR Q1 =
+			    PERCENTILEX.INC(ALL(Sales), Sales[line_total], 0.25)
+			VAR Q3 =
+			    PERCENTILEX.INC(ALL(Sales), Sales[line_total], 0.75)
+			VAR IQRValue = Q3 - Q1
+			VAR LowerLimit = Q1 - 1.5 * IQRValue
+			VAR UpperLimit = Q3 + 1.5 * IQRValue
+			RETURN
+			    NOT ISBLANK(Sales[line_total])
+			        && (
+			            Sales[line_total] < LowerLimit
+			            || Sales[line_total] > UpperLimit
+			        )
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 53d3d86e-97fc-454d-a353-f264e3fedc89
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Line Z Score' =
+			
+			VAR MeanAmount =
+			    AVERAGEX(ALL(Sales), Sales[line_total])
+			VAR PopulationSD =
+			    STDEVX.P(ALL(Sales), Sales[line_total])
+			RETURN
+			    IF(
+			        NOT ISBLANK(Sales[line_total]),
+			        DIVIDE(Sales[line_total] - MeanAmount, PopulationSD)
+			    )
+		formatString: #,0.00
+		lineageTag: 478a3485-c4ec-4e53-9f95-1360f51cec3f
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Z Score Flag' =
+			
+			NOT ISBLANK(Sales[Line Z Score])
+			    && ABS(Sales[Line Z Score]) > 3
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 25836080-0899-4d2c-a632-05649519c667
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Quantity Review Flag' =
+			
+			Sales[quantity] > 10
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b5541276-5cb5-4ae8-81af-020017a75d7c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Review Class' =
+			
+			SWITCH(
+			    TRUE(),
+			    Sales[Data Issue Flag], "Data quality",
+			    Sales[Z Score Flag], "Z-score outlier",
+			    Sales[IQR Flag], "IQR outlier",
+			    Sales[Quantity Review Flag], "Quantity review",
+			    "No flag"
+			)
+		lineageTag: 0a80d967-0333-42c4-8204-673a5d1602a6
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Review Flag' =
+			
+			Sales[Review Class] <> "No flag"
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 392d3bcd-7e98-4dba-82ee-52a8c3608b59
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Review Row ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: c0ed1f46-a489-4e1f-8a96-00e601b2bae4
+		summarizeBy: count
+		sourceColumn: Review Row ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Line Value Band Order' =
+			
+			VAR Amount = Sales[line_total]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(Amount), 0,
+			        Amount < 0, -1,
+			        Amount < 50, 1,
+			        Amount < 100, 2,
+			        Amount < 250, 3,
+			        Amount < 500, 4,
+			        Amount < 1000, 5,
+			        Amount < 2500, 6,
+			        Amount < 10000, 7,
+			        8
+			    )
+		formatString: 0
+		lineageTag: eecbf8db-5d51-47c0-ba4b-2589a42a5e6a
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Line Value Band' =
+			
+			SWITCH(
+			    Sales[Line Value Band Order],
+			    -1, "Below 0",
+			     0, "Missing amount",
+			     1, "0–<50",
+			     2, "50–<100",
+			     3, "100–<250",
+			     4, "250–<500",
+			     5, "500–<1,000",
+			     6, "1,000–<2,500",
+			     7, "2,500–<10,000",
+			     8, "10,000+",
+			    "Review"
+			)
+		lineageTag: 1df7feb9-c21e-4b0a-94be-90bf2d5f5a8e
+		summarizeBy: none
+		sortByColumn: 'Line Value Band Order'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Q1 Store Comparison Group' =
+			
+			IF(
+			    Sales[store_id] = "S112",
+			    "Palmerston North Central (S112)",
+			    "Other stores"
+			)
+		lineageTag: 33809809-fcc5-481e-9ed3-87a686b9d631
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id_1
+		dataType: string
+		lineageTag: ed488156-463c-412d-8dd2-c34011d4968f
+		summarizeBy: none
+		sourceColumn: customer_id_1
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents(SourceWorkbookPath), null, true),
+				  #"Navigation 1" = Source{[Item = "Sales", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Filtered rows" = Table.SelectRows(#"Promoted headers", each ([sale_id] <> null and [sale_id] <> "")),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Filtered rows", {{"sale_datetime", type date}, {"line_total", type number}}),
+				  BeforeDiscountDedup = Table.Distinct(#"Changed column type", {"sale_id", "sale_datetime", "customer_id", "store_id", "product_id", "quantity", "unit_price", "discount_pct", "line_total", "payment_method", "channel"}),
+				  #"Added custom" = Table.AddColumn(BeforeDiscountDedup, "RemoveDuplicate", each [discount_pct] = null and
+				List.Contains(
+				    {
+				        "T0000339",
+				        "T0003919",
+				        "T0014253",
+				        "T0015951",
+				        "T0032102",
+				        "T0036421",
+				        "T0041746"
+				    },
+				    [sale_id]
+				)),
+				  #"Added custom 1" = Table.AddColumn(#"Added custom", "ConflictingID", each [sale_id] = "T0027641"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added custom 1",{{"discount_pct", type number}, {"unit_price", type number}, {"quantity", Int64.Type}, {"RemoveDuplicate", type logical}, {"product_id", type text}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each true),
+				    #"Added Index1" = Table.AddIndexColumn(#"Filtered Rows", "Index.1", 1, 1, Int64.Type),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Index1",{{"Index.1", "Review Row ID"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
