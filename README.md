@@ -49,7 +49,7 @@ Issue counts and rates, reasons, store comparisons, a scatter plot and record de
 
 ![Data Quality and Anomaly Review dashboard](03-data-quality.png)
 
-Previews were extracted from the supplied assessment presentation. Their visible filter selections determine the displayed values; they are not a live connection.
+Previews were updated on 6 December 2026 from the revised dashboard screenshots supplied by the author. Overview and Trends show 2024; Data Quality shows all years. The Overview issue rate is 5.41% for its 2024 selection, while the all-year quality rate is 5.29%. Member growth is displayed rounded to 0.8% (approximately 0.76% before rounding). These are static previews, not a live connection. The downloadable presentation and project package are unchanged by this screenshot update.
 
 ## Methods and skills demonstrated
 
@@ -92,3 +92,4 @@ The public presentation copy removes the student number. The original assessment
 
 **KiwiMart Retail Analytics — Power BI, DAX, Power Query and Excel**  
 Built an academic retail BI solution covering 44,936 retained sales lines, with sales and loyalty KPIs, category comparisons, and record-level data-quality review; reconciled results in Excel and communicated findings through an executive presentation.
+
