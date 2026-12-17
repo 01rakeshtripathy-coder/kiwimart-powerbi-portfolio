@@ -4,44 +4,56 @@
 
 Where did recorded sales fall in 2024, and which records need checking first? This project explores both with an interactive dashboard built in **Power BI, Power Query and DAX**, with results reconciled in **Excel**.
 
-| Total recorded sales | 2024 change | Active members | Lines flagged for review |
+| 2024 recorded sales | Change from 2023 | Sales per active member | Lines flagged for review |
 |:---:|:---:|:---:|:---:|
-| **NZ$12.69M** | **−5.39%** | **3,798** | **5.29%** |
-| 2023 and 2024 | compared with 2023 | across both years | 2,378 of 44,936 |
+| **NZ$6.17M** | **−5.39%** | **NZ$2,012** | **5.29%** |
+| 22,324 sales lines | −NZ$351,254 | −6.09% from 2023 | 2,378 of 44,936, both years |
 
-**Main finding:** Electronics accounted for 91.70% of the net fall in recorded sales.
+**The story in brief:** KiwiMart had slightly more active members in 2024, but recorded less in sales from each of them. Most of the net fall came from one category, Electronics. Before acting on the numbers, about one line in nineteen needs checking.
 
 **Go to:** [Dashboard](#dashboard) · [Findings](#selected-findings) · [Methods](#methods-and-skills-demonstrated) · [Presentation](KiwiMart-Presentation.pptx?raw=true) · [DAX and Power Query](Sales-DAX-and-PowerQuery.tmdl)
 
 ## Dashboard
 
-### 1. Operational Overview
-Headline sales, 2023 and 2024 monthly sales, channel share and store comparison, with a year, quarter and month drill-down.
+### 1. Operational Overview: sales fell, and stores felt it most
 
-![Operational Overview dashboard: NZ$12.69M total sales, 44,936 sales rows, 5.29% data error rate, with monthly, channel and store charts](01-operational-overview.png)
+![Operational Overview dashboard for 2024: NZ$6.17M total sales, down 5.39%, 22,324 sales rows, 5.41% data error rate, with monthly, channel and store charts](01-operational-overview.png)
 
-**What it shows:** stores took 56.16% of recorded sales, online 28.7% and the mobile app 15.14%. November and December were the strongest months.
+**What happened:** recorded sales fell from NZ$6.52M in 2023 to NZ$6.17M in 2024. November was the strongest month and August the weakest. Sales were lower than a year earlier in ten of the twelve months; only July and October improved.
 
-### 2. Trend and Loyalty Analysis
-Category share, category performance by year, and sales per active member by current loyalty tier.
+**Where it happened:** in-store sales fell 6.92%, compared with 5.46% in the mobile app and 2.28% online. In-store is still the largest channel, at 55.69% of 2024 sales. Dunedin North recorded NZ$955K, nearly twice the next store.
 
-![Trend and Loyalty Analysis dashboard: 3,798 active members, 0.8% member growth, with category and loyalty-tier comparisons](02-trends-and-loyalty.png)
+**What I would look at next:** what changed in July and October, and how much the business relies on Dunedin North.
 
-**What it shows:** Electronics made up 74.91% of recorded sales. Sales per active member were lower in 2024 than in 2023 for every current tier except Platinum.
+### 2. Trend and Loyalty Analysis: more members, less spend
 
-### 3. Data Quality and Anomaly Review
-Issue rates by store, reasons for each flag, a quantity and amount scatter plot, and the records to investigate.
+![Trend and Loyalty Analysis dashboard for 2024: 3,067 active members, up 0.8%, with category share, category change and loyalty-tier comparisons](02-trends-and-loyalty.png)
 
-![Data Quality and Anomaly Review dashboard: 2,378 flagged lines, 5.29% issue rate, NZ$606.6K flagged line value](03-data-quality.png)
+**What happened:** active members grew from 3,044 to 3,067, but sales per active member fell 6.09%, from NZ$2,142 to NZ$2,012. Membership numbers alone would have hidden the problem.
 
-**What it shows:** unresolved discounts (1,439 lines) and arithmetic mismatches (885 lines) were the most common reasons for a flag.
+**Where it happened:** Electronics makes up 74.43% of sales and fell by NZ$322K, or 6.55%. Homeware had the steepest percentage fall, at 16.56%. Health, Grocery and Beverages grew, but together added only NZ$34K. By current tier, sales per member fell for Bronze, Silver and Gold, and rose slightly for Platinum.
+
+**What I would look at next:** whether Electronics customers bought less often, bought cheaper items or stopped buying, starting with Bronze and Silver members, who account for most sales.
+
+### 3. Data Quality and Anomaly Review: two checks cover most of the problem
+
+![Data Quality and Anomaly Review dashboard for both years: 2,378 flagged lines, 5.29% issue rate, NZ$606.6K flagged line value, 1,251 z-score flags](03-data-quality.png)
+
+**What happened:** 2,378 sales lines, worth NZ$606.6K in recorded amounts, have a data-quality flag. Unresolved discounts (60.51%) and arithmetic mismatches (37.22%) explain almost all of them.
+
+**Where it happened:** the problem is spread out. The eight stores with the highest rates sit between 5.42% and 6.06%, which points to a shared recording process rather than one store.
+
+**Why context matters:** unusual values are counted separately from data-quality issues. Electronics has 91% of the IQR flags, mainly because its prices are much higher and one threshold is used for every category. An expensive item is not an error.
+
+**What I would do next:** fix discount recording first, then recheck line totals, and test outlier thresholds set by category.
 
 <details>
 <summary>Notes on reading the screenshots</summary>
 
-- Screenshots were updated on 17 December 2026. All filters are set to "All", so the totals cover 2023 and 2024 together.
-- **Sales YoY Growth %** shows "--" because no single year is selected. The 2024 change was −5.39%.
-- The 3,798 active members are distinct customers across both years. The yearly counts are in the findings table below.
+- Screenshots were updated on 18 December 2026. Pages 1 and 2 show 2024. Page 3 shows 2023 and 2024 together, so its issue rate is 5.29%, compared with 5.41% for 2024 alone on page 1.
+- The monthly line on page 1 shows only 2024 because the Year filter is set to 2024. Year-on-year channel and monthly changes quoted above were calculated from the same source workbook.
+- No records were supplied for 31 December 2024, which slightly affects the December and full-year comparisons.
+- The stories describe patterns in the supplied data. They do not prove what caused them.
 - These are static images, not a live report. The downloadable presentation and project package have not changed and may show an earlier layout. The package also has a fourth page, **04 EDA**, with distribution and statistical analysis.
 
 </details>
